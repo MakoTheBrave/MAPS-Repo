@@ -1,85 +1,136 @@
 <?php
-date_default_timezone_set('Europe/Madrid');
-require_once __DIR__ .'/php/datos.php';
 
-$eventosCalendario = [];
-$fechaBase = date('Y-m-d');
+$aulas = array (
+  101 => 
+  array (
+    'ID_Aula' => 101,
+    'Descripción' => 'Aula de Informática 1',
+  ),
+  102 => 
+  array (
+    'ID_Aula' => 102,
+    'Descripción' => 'Laboratorio de Química',
+  ),
+  103 => 
+  array (
+    'ID_Aula' => 103,
+    'Descripción' => 'Salón de Actos',
+  ),
+  104 => 
+  array (
+    'ID_Aula' => 104,
+    'Descripción' => 'Aula de Dibujo Técnico',
+  ),
+);
 
-foreach($status as $s) {
-	if($s['Estado'] !== 'Ocupado') {
-		continue;
-	}
+$horarios = array (
+  1 => 
+  array (
+    'ID_Horario' => 1,
+    'ID_Profesor' => 10,
+    'ID_Aula' => 101,
+    'ID_Curso' => 1,
+    'Horas' => '08:30-14:30',
+  ),
+  2 => 
+  array (
+    'ID_Horario' => 2,
+    'ID_Profesor' => 11,
+    'ID_Aula' => 104,
+    'ID_Curso' => 2,
+    'Horas' => '09:00-14:00',
+  ),
+  3 => 
+  array (
+    'ID_Horario' => 3,
+    'ID_Profesor' => 12,
+    'ID_Aula' => 102,
+    'ID_Curso' => 3,
+    'Horas' => '08:15-13:15',
+  ),
+  4 => 
+  array (
+    'ID_Horario' => 4,
+    'ID_Profesor' => 10,
+    'ID_Aula' => 103,
+    'ID_Curso' => 1,
+    'Horas' => '15:30-18:30',
+  ),
+  5 => 
+  array (
+    'ID_Horario' => 5,
+    'ID_Profesor' => 11,
+    'ID_Aula' => 101,
+    'ID_Curso' => 2,
+    'Horas' => '16:00-19:00',
+  ),
+  6 => 
+  array (
+    'ID_Horario' => 6,
+    'ID_Profesor' => 12,
+    'ID_Aula' => 104,
+    'ID_Curso' => 3,
+    'Horas' => '11:30-14:00',
+  ),
+  7 => 
+  array (
+    'ID_Horario' => 7,
+    'ID_Profesor' => 10,
+    'ID_Aula' => 102,
+    'ID_Curso' => 2,
+    'Horas' => '10:00-12:30',
+  ),
+  8 => 
+  array (
+    'ID_Horario' => 8,
+    'ID_Profesor' => 11,
+    'ID_Aula' => 103,
+    'ID_Curso' => 1,
+    'Horas' => '12:00-14:00',
+  ),
+);
 
-	$horario = $horarios[$s['ID_Horario']] ?? null;
-	$aula = $aulas[$s['ID_Aula']] ?? null;
-
-	if($horario && $aula) {
-		[$horaInicio, $horaFin] = explode('-',$horario['Horas']);
-
-		$eventosCalendario[] = [
-			'title' => $aula['ID_Aula'].' - '.$aula['Descripción'],
-			'start' => $s['Fecha'].'T'.$horaInicio.':00',
-			'end' => $s['Fecha'].'T'.$horaFin.':00',
-			'color' => '#d9534f'
-		];
-	}
-}
-?>
-<!DOCTYPE html>
-	<head>
-		<meta charset="UTF-8">
-		<title>Horario 2026-2027</title>
-		<!--<script src="https://jsdelivr.net"></script>-->
-		<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-		<style>
-			body {
-				margin: 0 auto;
-			}
-
-			#cabecera {
-				text-align: center;
-			}
-
-			#cuerpo {
-				display: flex;
-				margin: 0 auto;
-			}
-
-			#pie {
-				text-align: center;
-			}
-
-			td {
-				padding: 20px;
-			}
-			#add-res {
-				text-align: center;
-			}
-		</style>
-	</head>
-	<body>
-		<div id="calendar" style="max-width: 900px; margin: 40px auto;"></div>
-			<div id="add-res">
-				<a href="horarios.php">Crear reserva</a>
-			</div>
-		<div id="pie"></div>
-	<script>
-	    document.addEventListener('DOMContentLoaded', function() {
-      const calendarEl = document.getElementById('calendar');
-
-      const calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth', // Vista mensual
-        locale: 'es',                // Textos en español
-        headerToolbar: {
-          left: 'prev,next today',
-          center: 'title',
-          right: 'dayGridMonth,timeGridWeek,listWeek'
-        },
-        events: <?php echo json_encode($eventosCalendario); ?>
-      });
-
-      calendar.render();
-    });
-	</script>
-	</body>
-</html>
+$status = array (
+  1 => 
+  array (
+    'ID_Horario' => 1,
+    'ID_Aula' => 101,
+    'Fecha' => '2026-12-08',
+    'Estado' => 'Ocupado',
+  ),
+  2 => 
+  array (
+    'ID_Horario' => 2,
+    'ID_Aula' => 104,
+    'Fecha' => '2026-12-10',
+    'Estado' => 'Ocupado',
+  ),
+  3 => 
+  array (
+    'ID_Horario' => 4,
+    'ID_Aula' => 103,
+    'Fecha' => '2026-12-18',
+    'Estado' => 'Ocupado',
+  ),
+  4 => 
+  array (
+    'ID_Horario' => 2,
+    'ID_Aula' => 104,
+    'Fecha' => '2026-12-21',
+    'Estado' => 'Ocupado',
+  ),
+  5 => 
+  array (
+    'ID_Horario' => 3,
+    'ID_Aula' => 102,
+    'Fecha' => '2026-12-16',
+    'Estado' => 'Ocupado',
+  ),
+  6 => 
+  array (
+    'ID_Horario' => 3,
+    'ID_Aula' => 102,
+    'Fecha' => '2026-12-29',
+    'Estado' => 'Ocupado',
+  ),
+);
