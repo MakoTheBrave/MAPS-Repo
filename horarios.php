@@ -50,6 +50,6 @@ $horarioElegido = $_POST['horario'] ?? '';
 			</select><br><br>
 			<input type="submit" formaction="php/envioDatos.php" value="Enviar">
 		</form><br>
-		<a href="calendario.php">Volver</a>
+		<a href="..">Volver</a>
 	</body>
 </html>
