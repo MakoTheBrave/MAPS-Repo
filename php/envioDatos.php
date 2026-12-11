@@ -1,85 +1,57 @@
 <?php
-date_default_timezone_set('Europe/Madrid');
-require_once __DIR__ .'/php/datos.php';
+ini_set('display_error',1);
+error_reporting(E_ALL);
 
-$eventosCalendario = [];
-$fechaBase = date('Y-m-d');
+require_once __DIR__ .'/datos.php'; // Carga de los vectores
 
-foreach($status as $s) {
-	if($s['Estado'] !== 'Ocupado') {
-		continue;
-	}
+$mensaje = '';
+$extio = false;
 
-	$horario = $horarios[$s['ID_Horario']] ?? null;
-	$aula = $aulas[$s['ID_Aula']] ?? null;
+if($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$idAula = (int)($_POST['aula'] ?? 0);
+	$idHorario = (int)($_POST['horario'] ?? 0);
+	$fecha = $_POST['fecha'] ?? date('Y-m-d');
 
-	if($horario && $aula) {
-		[$horaInicio, $horaFin] = explode('-',$horario['Horas']);
-
-		$eventosCalendario[] = [
-			'title' => $aula['ID_Aula'].' - '.$aula['Descripción'],
-			'start' => $s['Fecha'].'T'.$horaInicio.':00',
-			'end' => $s['Fecha'].'T'.$horaFin.':00',
-			'color' => '#d9534f'
+	if ($idAula > 0 && $idHorario > 0 && $fecha !== '') {
+		$nuevoId = empty($status) ? 1: max(array_keys($status))+1;
+		$status[$nuevoId] = [
+			'ID_Horario' => $idHorario,
+			'ID_Aula' => $idAula,
+			'Fecha' => $fecha,
+			'Estado' => 'Ocupado'
 		];
+
+		$contenido = "<?php\n\n";
+		$contenido .= '$aulas = '.var_export($aulas, true).";\n\n";
+		$contenido .= '$horarios = '.var_export($horarios, true).";\n\n";
+		$contenido .= '$status = '.var_export($status, true).";\n";
+
+		file_put_contents(__DIR__.'/datos.php', $contenido, LOCK_EX);
+
+		header('Location: ../index.php');
+		exit;
 	}
 }
 ?>
 <!DOCTYPE html>
-	<head>
-		<meta charset="UTF-8">
-		<title>Horario 2026-2027</title>
-		<!--<script src="https://jsdelivr.net"></script>-->
-		<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-		<style>
-			body {
-				margin: 0 auto;
-			}
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+</head>
+<body>
+	<h2><?php echo $exito ? '✅ Reserva completada' : '❌ No se pudo reservar'; ?></h2>
+    
+    <p><?php echo $mensaje; ?></p>
 
-			#cabecera {
-				text-align: center;
-			}
+    <!-- Muestra el contenido actual de $status para comprobar que se añadió la línea -->
+    <?php if ($exito) { ?>
+        <h3>Contenido actual de <code>$status</code>:</h3>
+        <pre><?php print_r($status); ?></pre>
+    <?php } ?>
 
-			#cuerpo {
-				display: flex;
-				margin: 0 auto;
-			}
+    <br>
+    <a href="../index.php">Ir al calendario</a>
+    <a href="horarios.php">Hacer otra reserva</a>
+</body>
+<html>
 
-			#pie {
-				text-align: center;
-			}
-
-			td {
-				padding: 20px;
-			}
-			#add-res {
-				text-align: center;
-			}
-		</style>
-	</head>
-	<body>
-		<div id="calendar" style="max-width: 900px; margin: 40px auto;"></div>
-			<div id="add-res">
-				<a href="horarios.php">Crear reserva</a>
-			</div>
-		<div id="pie"></div>
-	<script>
-	    document.addEventListener('DOMContentLoaded', function() {
-      const calendarEl = document.getElementById('calendar');
-
-      const calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth', // Vista mensual
-        locale: 'es',                // Textos en español
-        headerToolbar: {
-          left: 'prev,next today',
-          center: 'title',
-          right: 'dayGridMonth,timeGridWeek,listWeek'
-        },
-        events: <?php echo json_encode($eventosCalendario); ?>
-      });
-
-      calendar.render();
-    });
-	</script>
-	</body>
-</html>
